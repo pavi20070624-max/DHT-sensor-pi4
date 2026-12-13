@@ -1,4 +1,4 @@
-# Experiment ___: Temperature and Humidity Monitoring Using DHT Sensor, Raspberry Pi 4 and ThingSpeak Cloud
+# Experiment 4: Temperature and Humidity Monitoring Using DHT Sensor, Raspberry Pi 4 and ThingSpeak Cloud
 ## Name:PAVITHRA S
 ## Reg No:212225040298
 # Aim
