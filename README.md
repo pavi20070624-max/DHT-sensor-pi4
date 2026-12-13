@@ -1,6 +1,6 @@
 # Experiment ___: Temperature and Humidity Monitoring Using DHT Sensor, Raspberry Pi 4 and ThingSpeak Cloud
-## Name:
-## Reg No:
+## Name:PAVITHRA S
+## Reg No:212225040298
 # Aim
 To interface a DHT temperature and humidity sensor with Raspberry Pi 4, process the sensor data locally, and transmit the processed data to the ThingSpeak cloud platform using HTTP communication for remote monitoring and visualization.
 # Components Required
@@ -86,8 +86,89 @@ Step 6: Verify the output
 6. Observe the corresponding graphical representation in the cloud dashboard.
 
 # Output
-* Python code
-* Circuit Connection
-* Code Execution Output
+* Python code:
+```
+import Adafruit_DHT
+import time
+import urllib.request
+import urllib.parse
+
+sensor = Adafruit_DHT.DHT11
+sensor_pin = 18
+
+last_temperature = None
+last_humidity = None
+
+TEMP_THRESHOLD = 0.5
+HUMIDITY_THRESHOLD = 1.0
+
+THINGSPEAK_API_KEY = "5H7SOSASSM7C8QAX"
+THINGSPEAK_URL = "https://api.thingspeak.com/update"
+
+def update_thingspeak(temp,humidity):
+    data={
+        "api_key": THINGSPEAK_API_KEY,
+        "field1":temp,
+        "field2":humidity
+    }
+    
+    encoded_data=urllib.parse.urlencode(data).encode()
+    
+    request=urllib.request.Request(
+        THINGSPEAK_URL,
+        data=encoded_data
+    )
+    try:
+        response=urllib.request.urlopen(request,timeout=10)
+        result=response.read().decode()
+        
+        if result !="0":
+            print("Data uploaded to ThingSpeak")
+            print("Entry ID:", result)
+        else:
+            print("ThingSpeak rejected the update")
+    except Exception as e:
+        print("cloud upload error:",e)
+
+while True:
+    print("DEVA")
+    try:
+        humidity, temperature = Adafruit_DHT.read(sensor,sensor_pin)
+        if humidity is not None and temperature is not None:
+            temperature=round(temperature,1)
+            humidity=round(humidity,1)
+            
+            print("Temperature:", temperature,"C")
+            print("Humidity:",humidity,"%")
+            if last_temperature is None:
+                print("First reading: Sending data")
+                update_thingspeak(temperature,humidity)
+                last_temperature=temperature
+                last_humidity=humidity
+            elif(abs(temperature-last_temperature)>=TEMP_THRESHOLD or abs(humidity - last_humidity)>=HUMIDITY_THRESHOLD):
+                print("Change detected at Edge")
+                print("Sending updated data to Cloud")
+                update_thingspeak(temperature,humidity)
+                
+                last_temperature=temperature
+                last_humidity=humidity
+            else:
+                print("No significant change")
+                print("Data filtered at Edge")
+                print("No Cloud upload")
+                
+            
+        else:
+            print("Sensor reading failed")
+    except Exception as e:
+        print("Error:",e)
+    time.sleep(20)
+``` 
+* Circuit Connection:
+<img width="1248" height="832" alt="image" src="https://github.com/user-attachments/assets/1743e379-a4af-416f-b885-3658d45218de" />
+
+* Code Execution Output:
+ <img width="1287" height="646" alt="image" src="https://github.com/user-attachments/assets/56dc67bd-3ae4-401c-81da-ade5e01a54a6" />
+ 
 # Result
 The DHT temperature and humidity sensor was successfully interfaced with Raspberry Pi 4. The sensor data was acquired and processed locally using Python programming. Duplicate data filtering was implemented to reduce unnecessary cloud transmissions. The processed temperature and humidity readings were transmitted to the ThingSpeak cloud platform using HTTP communication and successfully visualized through cloud-based graphs.
